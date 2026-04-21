@@ -19,9 +19,6 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "DataPulse | Advanced Data Analytics",
   description: "A premium monolithic platform for professional statistical analysis and smart data visualization.",
-  icons: {
-    icon: "/logo.svg",
-  },
 };
 
 import { TooltipProvider } from "@/components/ui/tooltip";
