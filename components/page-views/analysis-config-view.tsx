@@ -43,80 +43,74 @@ export default function AnalysisConfigPage() {
   const canRun = selectedOptions.length > 0 && selectedModule !== null;
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top, var(--tw-gradient-stops))] from-primary/5 via-background to-background">
+    <div className="min-h-screen bg-background relative overflow-hidden">
+      {/* Static Background Effects */}
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
+        <div className="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-primary/5 rounded-full blur-[140px]" />
+        <div className="absolute bottom-[20%] left-[-10%] w-[40%] h-[40%] bg-indigo-500/5 rounded-full blur-[120px]" />
+      </div>
+
       <Navbar />
 
-      <main className="container mx-auto px-4 py-12 md:py-16">
-        <div className="flex flex-col md:flex-row md:items-center justify-between mb-12 gap-6">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-          >
+      <main className="container mx-auto px-6 py-16 md:py-24 relative z-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8">
+          <div className="flex-1">
             <Link
               href="/upload"
-              className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors mb-4 group"
+              className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 hover:text-primary transition-colors mb-6 group"
             >
-              <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
-              Back to Upload
+              <ArrowLeft className="h-3 w-3" />
+              Re-initialize Buffer
             </Link>
-            <h1 className="text-4xl font-extrabold tracking-tight text-foreground flex items-center gap-3">
-              <Settings2 className="h-9 w-9 text-primary" />
-              Configure Analysis
+            <h1 className="text-5xl md:text-6xl font-black tracking-tighter text-slate-900 font-heading">
+              Configure <span className="text-primary italic">Process.</span>
             </h1>
-            <p className="text-muted-foreground text-lg mt-2">
-              Review your data and select the statistical modules you want to execute.
+            <p className="text-slate-500 text-lg mt-4 max-w-xl">
+              Calibrate the metadata parameters and select specialized modules for the transformation sequence.
             </p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="flex items-center gap-3"
-          >
+          <div className="flex items-center gap-4">
             <Button
               variant="outline"
               size="lg"
               onClick={handleReset}
-              className="rounded-2xl h-12 px-6 border-muted-foreground/20 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/20 font-bold transition-all"
+              className="rounded-2xl h-16 px-8 border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-500 hover:border-rose-100 font-bold uppercase text-[10px] tracking-widest transition-all"
             >
-              <RotateCcw className="mr-2 h-4 w-4" />
-              Reset Config
+              <RotateCcw className="mr-3 h-4 w-4" />
+              Clear Cache
             </Button>
             <Button
               size="lg"
               disabled={!canRun || isLoading}
               onClick={handleRunAnalysis}
-              className="rounded-2xl h-12 px-10 text-lg font-bold shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/30 transition-all group overflow-hidden relative"
+              className="rounded-2xl h-16 px-12 text-xs font-bold uppercase tracking-widest shadow-lg shadow-primary/20 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all bg-primary text-white group relative overflow-hidden"
             >
-              <span className="relative z-10 flex items-center gap-2">
+              <span className="relative z-10 flex items-center gap-3">
                 {isLoading ? (
                   <>
-                    Processing...
+                    Synthesizing...
                     <Loader2 className="h-5 w-5 animate-spin" />
                   </>
                 ) : (
                   <>
-                    Run Analysis
-                    <Play className="h-5 w-5 fill-current" />
+                    Execute Analysis
+                    <Play className="h-4 w-4 fill-current" />
                   </>
                 )}
               </span>
-              <motion.div
-                className="absolute inset-0 bg-linear-to-r from-primary to-primary/80 opacity-0 group-hover:opacity-100 transition-opacity"
-                initial={false}
-              />
             </Button>
-          </motion.div>
+          </div>
         </div>
 
-        <div className="space-y-8">
+        <div className="space-y-12">
           <DatasetSummary
             rowCount={dataset?.length || 0}
             colCount={contextColumns.length}
             columns={contextColumns}
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
             <div className="lg:col-span-2">
               <AnalysisOptions
                 selectedOptions={selectedOptions}

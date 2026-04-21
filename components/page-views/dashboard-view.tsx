@@ -5,7 +5,6 @@ import { Navbar } from "@/components/layout/navbar";
 import { DashboardHeader } from "@/components/dashboard/dashboard-header";
 import { StatsGrid } from "@/components/dashboard/stats-grid";
 import { ChartGallery } from "@/components/dashboard/chart-gallery";
-import { ExportControls } from "@/components/dashboard/export-controls";
 import { UploadFooter } from "@/components/upload/upload-footer";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -44,29 +43,33 @@ export default function DashboardPage() {
 
   if (checking || !data) {
     return (
-      <div className="min-h-screen bg-background flex flex-col">
+      <div className="min-h-screen bg-background relative overflow-hidden flex flex-col">
+        {/* Background Auras */}
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px] pointer-events-none" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-accent/10 rounded-full blur-[120px] pointer-events-none" />
+        
         <Navbar />
-        <main className="container mx-auto px-4 py-12 grow">
+        <main className="container mx-auto px-4 py-12 grow relative z-10">
           <div className="space-y-8">
             <div className="flex justify-between items-end">
                <div className="space-y-2">
-                 <Skeleton className="h-4 w-32" />
-                 <Skeleton className="h-12 w-64" />
-                 <Skeleton className="h-6 w-48" />
+                 <Skeleton className="h-4 w-32 bg-primary/10" />
+                 <Skeleton className="h-12 w-64 bg-primary/10" />
+                 <Skeleton className="h-6 w-48 bg-primary/10" />
                </div>
                <div className="flex gap-4">
-                 <Skeleton className="h-16 w-32" />
-                 <Skeleton className="h-16 w-32" />
+                 <Skeleton className="h-16 w-32 bg-primary/10" />
+                 <Skeleton className="h-16 w-32 bg-primary/10" />
                </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {[1, 2, 3, 4].map((i) => (
-                <Skeleton key={i} className="h-32 rounded-2xl" />
+                <Skeleton key={i} className="h-32 rounded-3xl bg-secondary/50" />
               ))}
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-               <Skeleton className="h-[400px] rounded-2xl" />
-               <Skeleton className="h-[400px] rounded-2xl" />
+               <Skeleton className="h-[400px] rounded-3xl bg-secondary/50" />
+               <Skeleton className="h-[400px] rounded-3xl bg-secondary/50" />
             </div>
           </div>
         </main>
@@ -76,20 +79,23 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top, var(--tw-gradient-stops))] from-primary/5 via-background to-background flex flex-col">
+    <div className="min-h-screen bg-background relative overflow-hidden flex flex-col">
+      {/* Static Background Effects */}
+      <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary/5 rounded-full blur-[150px] pointer-events-none opacity-50" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-indigo-500/5 rounded-full blur-[150px] pointer-events-none opacity-50" />
+
       <Navbar />
 
-      <main id="dashboard-content" className="container mx-auto px-4 py-12 grow">
+      <main id="dashboard-content" className="container mx-auto px-6 py-12 grow relative z-10">
         <DashboardHeader
           datasetName={data.datasetName}
           domain={activeDomain}
         />
 
-        <StatsGrid stats={data.stats} />
-
-        <ChartGallery chartsData={data.charts} />
-
-        <ExportControls data={data} domain={activeDomain} />
+        <div className="space-y-12">
+          <StatsGrid stats={data.stats} />
+          <ChartGallery chartsData={data.charts} />
+        </div>
       </main>
 
       <UploadFooter />

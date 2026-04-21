@@ -17,54 +17,68 @@ export const DashboardHeader = ({
   const Icon = domain === "medical" ? Beaker : Activity;
 
   return (
-    <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="space-y-2"
-      >
-        <div className="flex items-center gap-2 text-primary font-bold tracking-tight uppercase text-xs">
-          <FileSpreadsheet className="h-4 w-4" />
-          Analytics Dashboard
-        </div>
-        <h1 className="text-4xl md:text-5xl font-black tracking-tight text-foreground">
-          {datasetName}
-        </h1>
-        <div className="flex items-center gap-2 mt-2">
-          <Badge
-            variant="outline"
-            className="rounded-lg px-3 py-1 bg-primary/5 border-primary/20 text-primary flex items-center gap-1.5 font-bold"
-          >
-            <Icon className="h-3.5 w-3.5" />
-            {domain === "medical" ? "Medical Context" : "Engineering Context"}
-          </Badge>
-          <span className="text-muted-foreground text-sm">• Generated on {new Date().toLocaleDateString()}</span>
-        </div>
-      </motion.div>
+    <div className="mb-12">
+      <div className="bg-white border border-slate-100 rounded-3xl overflow-hidden shadow-sm">
+        <div className="flex flex-col xl:flex-row">
+          {/* Main Identity Block */}
+          <div className="flex-1 p-8 md:p-10 border-b xl:border-b-0 xl:border-r border-slate-50">
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg shadow-primary/20">
+                   <FileSpreadsheet className="h-5 w-5" />
+                </div>
+                <div className="space-y-0.5">
+                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] font-heading">System / Identifier</p>
+                   <h1 className="text-3xl md:text-5xl font-black tracking-tight text-slate-900 font-heading">
+                      {datasetName}
+                   </h1>
+                </div>
+              </div>
+              
+              <div className="flex items-center gap-4 pt-2">
+                <Badge className="bg-slate-50 text-slate-500 border-slate-200 px-3 py-1 rounded-lg font-bold text-[9px] uppercase tracking-widest flex items-center gap-2">
+                  <Icon className="h-3 w-3" />
+                  {domain === "medical" ? "Medical Intelligence" : "Engineering Systems"}
+                </Badge>
+                <span className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">
+                  Cycle: {new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" })}.Alpha
+                </span>
+              </div>
+            </div>
+          </div>
 
-      <motion.div
-        initial={{ opacity: 0, x: 20 }}
-        animate={{ opacity: 1, x: 0 }}
-        className="flex items-center gap-4"
-      >
-        <div className="text-right hidden sm:block">
-          <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
-            Data Reliability
-          </p>
-          <p className="text-xl font-black text-foreground tracking-tighter">
-            99.2<span className="text-primary text-sm ml-0.5">%</span>
-          </p>
+          {/* System Health Indicators */}
+          <div className="w-full xl:w-[450px] bg-slate-50/30 p-8 md:p-10 grid grid-cols-2 gap-8">
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <div className="h-1 w-4 bg-emerald-500 rounded-full" />
+                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.2em] font-heading">Reliability</p>
+              </div>
+              <div className="flex items-baseline gap-1">
+                <span className="text-4xl font-black text-slate-900 tracking-tighter font-heading">99.2</span>
+                <span className="text-emerald-500 text-xs font-bold font-heading">%</span>
+              </div>
+              <div className="h-1 w-full bg-slate-200 rounded-full overflow-hidden">
+                 <div className="h-full w-[99%] bg-emerald-500 rounded-full" />
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <div className="h-1 w-4 bg-primary rounded-full" />
+                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.2em] font-heading">Synthetics</p>
+              </div>
+              <div className="flex items-baseline gap-1">
+                <span className="text-4xl font-black text-slate-900 tracking-tighter font-heading">0.42</span>
+                <span className="text-primary text-xs font-bold font-heading">ms</span>
+              </div>
+              <div className="h-1 w-full bg-slate-200 rounded-full overflow-hidden">
+                 <div className="h-full w-[42%] bg-primary rounded-full" />
+              </div>
+            </div>
+          </div>
         </div>
-        <div className="h-12 w-[1px] bg-border hidden sm:block" />
-        <div className="text-right">
-          <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
-            Processing Speed
-          </p>
-          <p className="text-xl font-black text-foreground tracking-tighter">
-            0.42<span className="text-primary text-sm ml-0.5">s</span>
-          </p>
-        </div>
-      </motion.div>
+      </div>
     </div>
   );
 };

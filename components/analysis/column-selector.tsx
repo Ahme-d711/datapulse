@@ -35,86 +35,106 @@ export const ColumnSelector = ({
   const customStyles: StylesConfig<ColumnOption, true> = {
     control: (provided, state) => ({
       ...provided,
-      backgroundColor: "transparent",
-      borderColor: state.isFocused ? "var(--primary)" : "var(--border)",
-      borderRadius: "0.75rem",
-      padding: "2px",
-      boxShadow: "none",
+      backgroundColor: "white",
+      borderColor: state.isFocused ? "var(--primary)" : "#e2e8f0",
+      borderRadius: "1.25rem",
+      padding: "8px",
+      boxShadow: state.isFocused ? "0 4px 6px -1px rgb(0 0 0 / 0.1)" : "none",
+      transition: "all 0.2s ease",
       "&:hover": {
-        borderColor: "var(--primary)",
+        borderColor: "#cbd5e1",
       },
     }),
     menu: (provided) => ({
       ...provided,
-      backgroundColor: "var(--card)",
-      border: "1px solid var(--border)",
-      borderRadius: "0.75rem",
+      backgroundColor: "white",
+      border: "1px solid #e2e8f0",
+      borderRadius: "1.25rem",
       boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)",
       overflow: "hidden",
-      zIndex: 50,
+      padding: "8px",
     }),
     option: (provided, state) => ({
       ...provided,
-      backgroundColor: state.isFocused ? "var(--primary)" : "transparent",
-      color: state.isFocused ? "var(--primary-foreground)" : "var(--foreground)",
+      backgroundColor: state.isFocused ? "rgba(var(--primary), 0.05)" : "transparent",
+      color: state.isFocused ? "var(--primary)" : "#475569",
+      borderRadius: "0.75rem",
+      margin: "2px 0",
       cursor: "pointer",
+      fontSize: "12px",
+      fontWeight: "600",
       "&:active": {
-        backgroundColor: "var(--primary)",
+        backgroundColor: "rgba(var(--primary), 0.1)",
       },
     }),
     multiValue: (provided) => ({
       ...provided,
-      backgroundColor: "var(--primary)",
-      borderRadius: "0.5rem",
-      color: "var(--primary-foreground)",
+      backgroundColor: "rgba(37, 99, 235, 0.1)",
+      borderRadius: "0.75rem",
+      border: "1px solid rgba(37, 99, 235, 0.2)",
+      color: "var(--primary)",
+      padding: "2px 8px",
     }),
     multiValueLabel: (provided) => ({
       ...provided,
-      color: "var(--primary-foreground)",
-      padding: "2px 6px",
-      fontWeight: "500",
+      color: "var(--primary)",
+      fontSize: "10px",
+      fontWeight: "700",
     }),
     multiValueRemove: (provided) => ({
       ...provided,
-      color: "var(--primary-foreground)",
-      borderRadius: "0.5rem",
+      color: "var(--primary)",
       "&:hover": {
-        backgroundColor: "rgba(255, 255, 255, 0.2)",
-        color: "white",
+        backgroundColor: "transparent",
+        color: "#dc2626",
       },
     }),
-    menuPortal: (provided) => ({
+    placeholder: (provided) => ({
       ...provided,
-      zIndex: 9999,
+      color: "#94a3b8",
+      fontSize: "12px",
+      fontWeight: "600",
     }),
   };
 
   return (
-    <Card className="bg-card/50 backdrop-blur-sm shadow-xl shadow-primary/5 border-muted-foreground/10 rounded-2xl overflow-visible mb-8">
-      <CardHeader className="pb-4">
-        <CardTitle className="text-xl font-bold flex items-center gap-2">
-          <ListFilter className="h-5 w-5 text-primary" />
-          Filter Columns
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-          Select specific columns to include in your analysis. If none are
-          selected, all columns will be processed by default.
-        </p>
-        <Select
-          isMulti
-          options={selectOptions}
-          value={value}
-          onChange={handleChange}
-          styles={customStyles}
-          menuPortalTarget={typeof document !== "undefined" ? document.body : null}
-          menuPosition="fixed"
-          placeholder="Search columns..."
-          className="react-select-container"
-          classNamePrefix="react-select"
-        />
-      </CardContent>
-    </Card>
+    <div className="bg-white rounded-[2rem] border border-slate-200 p-2 shadow-sm overflow-hidden h-full">
+       <div className="bg-slate-50/50 rounded-[1.8rem] p-8 space-y-6 flex flex-col h-full">
+          <div className="flex items-center gap-4">
+             <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary border border-primary/20 shadow-sm">
+                <ListFilter className="h-5 w-5" />
+             </div>
+             <h2 className="text-xs font-black uppercase tracking-[0.2em] text-slate-800 font-heading">
+                Header <span className="text-primary">Selection.</span>
+             </h2>
+          </div>
+
+          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 leading-loose">
+            Isolation protocols for specific header clusters. All entries initialized if manifest remains null.
+          </p>
+
+          <div className="flex-1">
+            <Select
+              isMulti
+              options={selectOptions}
+              value={value}
+              onChange={handleChange}
+              styles={customStyles}
+              menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+              menuPosition="fixed"
+              placeholder="Query Manifest..."
+              className="react-select-container"
+              classNamePrefix="react-select"
+            />
+          </div>
+
+          <div className="pt-4 border-t border-slate-100">
+             <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-slate-300">
+                <span>Buffer Priority</span>
+                <span className="text-primary/40">Active Alpha</span>
+             </div>
+          </div>
+       </div>
+    </div>
   );
 };

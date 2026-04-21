@@ -20,37 +20,32 @@ export const ExportControls = ({ data, domain }: ExportControlsProps) => {
     setExporting("csv");
     
     try {
-      // 1. Prepare CSV Header
       const headers = ["Metric", "Value"];
       const rows = [
         ["Dataset Name", data.datasetName],
         ["Domain", domain],
         ["Analysis Date", new Date().toLocaleDateString()],
-        [], // empty row for separator
+        [], 
         ["SUMMARY STATISTICS", ""],
       ];
 
-      // 2. Add Stats
       data.stats.forEach(stat => {
         rows.push([stat.label, stat.value]);
       });
 
       rows.push([], ["DISTRIBUTION DATA", ""]);
       
-      // 3. Add Charts Data (mapped from bar chart)
       data.charts.bar.forEach(item => {
         rows.push([item.name, item.value.toString()]);
       });
 
-      // 4. Convert to CSV String
       const csvContent = "data:text/csv;charset=utf-8," 
         + rows.map(e => e.join(",")).join("\n");
 
-      // 5. Trigger Download
       const encodedUri = encodeURI(csvContent);
       const link = document.createElement("a");
       link.setAttribute("href", encodedUri);
-      link.setAttribute("download", `StatSphere_${domain}_Analysis.csv`);
+      link.setAttribute("download", `DataPulse_${domain}_Analysis.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -73,31 +68,17 @@ export const ExportControls = ({ data, domain }: ExportControlsProps) => {
       return;
     }
 
-    // --- Safe Capture Mode: CSS Override ---
-    // html2canvas fails on oklch/lab colors. We temporarily inject 
-    // standard HEX overrides for the capture duration.
     const style = document.createElement("style");
     style.innerHTML = `
       #dashboard-content, #dashboard-content * {
         background-color: #ffffff !important;
         color: #1a1a1a !important;
-        border-color: #e5e7eb !important;
+        border-color: #e2e8f0 !important;
         fill: #1a1a1a !important;
-        stroke: #e5e7eb !important;
+        stroke: #e2e8f0 !important;
         background-image: none !important;
         box-shadow: none !important;
         text-shadow: none !important;
-      }
-      .recharts-cartesian-grid-horizontal line,
-      .recharts-cartesian-grid-vertical line {
-        stroke: #f3f4f6 !important;
-      }
-      .recharts-bar-rectangle path {
-        fill: #000000 !important;
-      }
-      .recharts-area-path {
-        fill: #cccccc !important;
-        stroke: #000000 !important;
       }
     `;
     document.head.appendChild(style);
@@ -108,8 +89,6 @@ export const ExportControls = ({ data, domain }: ExportControlsProps) => {
         useCORS: true,
         logging: false,
         backgroundColor: "#ffffff",
-        // Ignore elements that might still cause issues
-        ignoreElements: (el) => el.classList.contains("framer-motion-container")
       });
 
       const imgData = canvas.toDataURL("image/png");
@@ -124,27 +103,27 @@ export const ExportControls = ({ data, domain }: ExportControlsProps) => {
       const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
 
       pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
-      pdf.save(`StatSphere_${domain}_Report.pdf`);
+      pdf.save(`DataPulse_${domain}_Report.pdf`);
 
       setSuccess("pdf");
       setTimeout(() => setSuccess("none"), 3000);
     } catch (error) {
       console.error("PDF Export failed:", error);
     } finally {
-      document.head.removeChild(style); // Cleanup
+      document.head.removeChild(style); 
       setExporting("none");
     }
   };
 
   return (
-    <div className="flex flex-col md:flex-row items-center justify-between p-12 bg-primary/10 rounded-3xl border-2 border-primary/20 backdrop-blur-md mb-24 overflow-hidden relative group">
+    <div className="flex flex-col md:flex-row items-center justify-between p-12 bg-slate-50 rounded-[2.5rem] border border-slate-200 mb-24 relative overflow-hidden group">
       <div className="flex items-center gap-6 mb-8 md:mb-0 relative z-10 text-center md:text-left">
-        <div className="h-16 w-16 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground shadow-2xl shadow-primary/30 group-hover:scale-110 transition-transform">
+        <div className="h-16 w-16 rounded-2xl bg-primary flex items-center justify-center text-white shadow-lg shadow-primary/20">
            <Download className="h-8 w-8" />
         </div>
         <div>
-          <h2 className="text-3xl font-black text-foreground">Archive Findings</h2>
-          <p className="text-muted-foreground font-medium uppercase text-xs tracking-widest mt-1">
+          <h2 className="text-3xl font-black text-slate-900 font-heading tracking-tight">Archive Findings</h2>
+          <p className="text-slate-500 font-bold uppercase text-[10px] tracking-widest mt-1">
              Permanent copies available in PDF and CSV format
           </p>
         </div>
@@ -156,14 +135,14 @@ export const ExportControls = ({ data, domain }: ExportControlsProps) => {
           variant="outline"
           onClick={handlePDFExport}
           disabled={exporting !== "none"}
-          className="rounded-2xl h-14 px-8 border-primary/20 hover:bg-white hover:text-primary hover:border-primary/40 font-black shadow-lg transition-all"
+          className="rounded-2xl h-14 px-8 border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold uppercase text-[10px] tracking-widest transition-all"
         >
           {exporting === "pdf" ? (
-             <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           ) : success === "pdf" ? (
-             <CheckCircle2 className="mr-2 h-5 w-5 text-green-600" />
+             <CheckCircle2 className="mr-2 h-4 w-4 text-emerald-500" />
           ) : (
-             <FileText className="mr-2 h-5 w-5" />
+             <FileText className="mr-2 h-4 w-4" />
           )}
           Export PDF
         </Button>
@@ -172,14 +151,14 @@ export const ExportControls = ({ data, domain }: ExportControlsProps) => {
           size="lg"
           onClick={handleCSVExport}
           disabled={exporting !== "none"}
-          className="rounded-2xl h-14 px-8 bg-primary text-primary-foreground hover:bg-primary/90 font-black shadow-xl shadow-primary/20 transition-all"
+          className="rounded-2xl h-14 px-8 bg-primary text-white hover:bg-primary/90 font-bold uppercase text-[10px] tracking-widest shadow-lg shadow-primary/20 transition-all border-0"
         >
           {exporting === "csv" ? (
-             <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           ) : success === "csv" ? (
-             <CheckCircle2 className="mr-2 h-5 w-5 text-white" />
+             <CheckCircle2 className="mr-2 h-4 w-4 text-white" />
           ) : (
-             <FileCode className="mr-2 h-5 w-5" />
+             <FileCode className="mr-2 h-4 w-4" />
           )}
           Export CSV
         </Button>

@@ -81,10 +81,16 @@ export default function UploadPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top, var(--tw-gradient-stops))] from-primary/5 via-background to-background">
+    <div className="min-h-screen bg-background relative overflow-hidden">
+      {/* Static Background Effects */}
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/5 rounded-full blur-[120px]" />
+        <div className="absolute bottom-[10%] right-[-5%] w-[30%] h-[30%] bg-indigo-500/5 rounded-full blur-[100px]" />
+      </div>
+
       <Navbar />
 
-      <main className="container mx-auto px-4 py-16 md:py-24">
+      <main className="container mx-auto px-6 py-20 md:py-32 relative z-10">
         <UploadHeader />
 
         <UploadCard
@@ -94,28 +100,21 @@ export default function UploadPage() {
           isUploading={isParsing}
         />
 
-        <AnimatePresence>
-          {isParsing && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="flex justify-center mt-12"
-            >
-              <div className="flex items-center gap-3 text-primary font-medium">
-                <Loader2 className="h-5 w-5 animate-spin" />
-                Parsing your data...
-              </div>
-            </motion.div>
-          )}
+        {isParsing && (
+          <div className="flex justify-center mt-16">
+            <div className="glass-card px-8 py-4 rounded-2xl flex items-center gap-4 text-primary font-bold shadow-sm">
+              <Loader2 className="h-6 w-6 animate-spin" />
+              <span className="tracking-widest uppercase text-[10px]">Architecting Data Workspace...</span>
+            </div>
+          </div>
+        )}
 
-          {!isParsing && selectedFile && localPreviewData.length > 0 && (
-            <>
-              <DataPreview data={localPreviewData} columns={localColumns} />
-              <AnalyzeButton />
-            </>
-          )}
-        </AnimatePresence>
+        {!isParsing && selectedFile && localPreviewData.length > 0 && (
+          <div className="space-y-12 mt-16">
+            <DataPreview data={localPreviewData} columns={localColumns} />
+            <AnalyzeButton />
+          </div>
+        )}
       </main>
 
       <UploadFooter />

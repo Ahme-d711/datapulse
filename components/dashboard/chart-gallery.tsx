@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { cn } from "@/lib/utils";
 import {
   BarChart,
   Bar,
@@ -9,16 +10,17 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  LineChart,
-  Line,
-  PieChart,
-  Pie,
-  Cell,
   AreaChart,
   Area,
+  Radar,
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+  ComposedChart,
+  Line,
 } from "recharts";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { motion } from "framer-motion";
 
 interface ChartGalleryProps {
   chartsData: {
@@ -29,181 +31,198 @@ interface ChartGalleryProps {
   };
 }
 
-const COLORS = ["#000", "#333", "#666", "#999", "#ccc"];
+const COLORS = [
+  "oklch(0.6 0.22 260)", // Indigo
+  "oklch(0.7 0.15 190)", // Cyan
+  "oklch(0.65 0.2 150)", // Emerald
+  "oklch(0.8 0.18 80)",  // Gold
+  "oklch(0.6 0.25 20)",  // Rose
+];
+
+const CustomTooltip = ({ active, payload, label }: any) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="bg-white border border-slate-200 p-4 rounded-xl shadow-2xl">
+        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-1 font-heading">{label}</p>
+        <p className="text-xl font-black text-slate-900 tracking-tighter font-heading">
+          {payload[0].value.toLocaleString()}
+          <span className="text-primary text-[10px] ml-1 font-bold uppercase tracking-widest italic opacity-60">Snapshots</span>
+        </p>
+      </div>
+    );
+  }
+  return null;
+};
 
 export const ChartGallery = ({ chartsData }: ChartGalleryProps) => {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-12">
+      {/* 1. Composed Distribution */}
       {chartsData.bar && chartsData.bar.length > 0 && (
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.2 }}
-        >
-          <Card className="bg-card/40 backdrop-blur-md border-muted-foreground/10 rounded-2xl overflow-hidden shadow-xl shadow-primary/5">
-            <CardHeader>
-              <CardTitle className="text-lg font-black uppercase tracking-widest text-muted-foreground/80">
-                Distribution Analysis
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="h-[300px] min-h-[300px] w-full pt-4">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartsData.bar}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#eee" vertical={false} />
-                  <XAxis 
-                    dataKey="name" 
-                    stroke="#888" 
-                    fontSize={12} 
-                    tickLine={false} 
-                    axisLine={false} 
-                  />
-                  <YAxis 
-                    stroke="#888" 
-                    fontSize={12} 
-                    tickLine={false} 
-                    axisLine={false} 
-                    tickFormatter={(value) => `${value}`} 
-                  />
-                  <Tooltip 
-                    contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }}
-                    cursor={{ fill: "rgba(0,0,0,0.05)" }}
-                  />
-                  <Bar dataKey="value" fill="var(--primary)" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-        </motion.div>
+        <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm flex flex-col">
+          <div className="p-6 pb-2">
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-400 font-heading">
+              Linear Distribution Vector
+            </h3>
+          </div>
+          <div className="h-[350px] w-full p-6 pt-0 mt-auto">
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart data={chartsData.bar} margin={{ top: 20, right: 0, left: -30, bottom: 0 }}>
+                <XAxis 
+                   dataKey="name" 
+                   stroke="#e2e8f0" 
+                   fontSize={9} 
+                   tick={{ fill: "#94a3b8", fontWeight: 700 }}
+                   tickLine={false} 
+                   axisLine={false} 
+                   dy={10}
+                />
+                <YAxis 
+                   stroke="#e2e8f0" 
+                   fontSize={9} 
+                   tick={{ fill: "#94a3b8", fontWeight: 700 }}
+                   tickLine={false} 
+                   axisLine={false} 
+                />
+                <Tooltip content={<CustomTooltip />} cursor={{ fill: "#f8fafc" }} />
+                <Bar 
+                   dataKey="value" 
+                   fill="oklch(0.6 0.22 260)" 
+                   fillOpacity={0.1}
+                   stroke="oklch(0.6 0.22 260)"
+                   strokeWidth={1}
+                   radius={[4, 4, 0, 0]} 
+                   isAnimationActive={false}
+                />
+                <Line 
+                   type="monotone" 
+                   dataKey="value" 
+                   stroke="oklch(0.6 0.22 260)" 
+                   strokeWidth={2} 
+                   dot={{ r: 3, fill: "oklch(0.6 0.22 260)", strokeWidth: 0 }}
+                   isAnimationActive={false}
+                />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
       )}
 
+      {/* 2. Temporal Variance */}
       {chartsData.line && chartsData.line.length > 0 && (
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.4 }}
-        >
-          <Card className="bg-card/40 backdrop-blur-md border-muted-foreground/10 rounded-2xl overflow-hidden shadow-xl shadow-primary/5">
-            <CardHeader>
-              <CardTitle className="text-lg font-black uppercase tracking-widest text-muted-foreground/80">
-                Trend Projection
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="h-[300px] min-h-[300px] w-full pt-4">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartsData.line}>
-                  <defs>
-                    <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#eee" vertical={false} />
-                  <XAxis 
-                    dataKey="name" 
-                    stroke="#888" 
-                    fontSize={12} 
-                    tickLine={false} 
-                    axisLine={false} 
-                  />
-                  <YAxis 
-                    stroke="#888" 
-                    fontSize={12} 
-                    tickLine={false} 
-                    axisLine={false} 
-                  />
-                  <Tooltip 
-                    contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }}
-                  />
-                  <Area 
-                    type="monotone" 
-                    dataKey="value" 
-                    stroke="var(--primary)" 
-                    strokeWidth={3}
-                    fillOpacity={1} 
-                    fill="url(#colorValue)" 
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-        </motion.div>
+        <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm flex flex-col">
+          <div className="p-6 pb-2">
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-400 font-heading">
+              Temporal Regression Sequence
+            </h3>
+          </div>
+          <div className="h-[350px] w-full p-6 pt-0 mt-auto">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={chartsData.line} margin={{ top: 20, right: 0, left: -30, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="oklch(0.55 0.2 270)" stopOpacity={0.1} />
+                    <stop offset="95%" stopColor="oklch(0.55 0.2 270)" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <XAxis 
+                   dataKey="name" 
+                   stroke="#e2e8f0" 
+                   fontSize={9} 
+                   tick={{ fill: "#94a3b8", fontWeight: 700 }}
+                   tickLine={false} 
+                   axisLine={false} 
+                   dy={10}
+                />
+                <YAxis 
+                   stroke="#e2e8f0" 
+                   fontSize={9} 
+                   tick={{ fill: "#94a3b8", fontWeight: 700 }}
+                   tickLine={false} 
+                   axisLine={false} 
+                />
+                <Tooltip content={<CustomTooltip />} />
+                <Area 
+                   type="stepAfter" 
+                   dataKey="value" 
+                   stroke="oklch(0.55 0.2 270)" 
+                   strokeWidth={2}
+                   fill="url(#areaGrad)" 
+                   isAnimationActive={false}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
       )}
 
+      {/* 3. Multi-Dimensional Radar */}
       {chartsData.pie && chartsData.pie.length > 0 && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          className="lg:col-span-1"
-        >
-          <Card className="bg-card/40 backdrop-blur-md border-muted-foreground/10 rounded-2xl overflow-hidden shadow-xl shadow-primary/5">
-            <CardHeader>
-              <CardTitle className="text-lg font-black uppercase tracking-widest text-muted-foreground/80">
-                Category Proportions
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="h-[350px] min-h-[350px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={chartsData.pie}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={80}
-                    outerRadius={120}
-                    paddingAngle={8}
-                    dataKey="value"
-                  >
-                    {chartsData.pie.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip 
-                     contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)" }}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-        </motion.div>
+        <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm flex flex-col">
+          <div className="p-6 pb-2">
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-400 font-heading">
+              Correlation Spider Matrix
+            </h3>
+          </div>
+          <div className="h-[350px] w-full p-6 pt-0 mt-auto flex items-center justify-center">
+            <ResponsiveContainer width="100%" height="100%">
+              <RadarChart cx="50%" cy="50%" outerRadius="80%" data={chartsData.pie}>
+                <PolarGrid stroke="#f1f5f9" />
+                <PolarAngleAxis 
+                   dataKey="name" 
+                   tick={{ fill: "#94a3b8", fontSize: 9, fontWeight: 700 }} 
+                />
+                <Radar
+                   name="Segment"
+                   dataKey="value"
+                   stroke="oklch(0.6 0.22 260)"
+                   fill="oklch(0.6 0.22 260)"
+                   fillOpacity={0.1}
+                   isAnimationActive={false}
+                />
+                <Tooltip content={<CustomTooltip />} />
+              </RadarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
       )}
 
+      {/* 4. Operational Breakdown List */}
       {chartsData.breakdown && chartsData.breakdown.length > 0 && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8 }}
-          className="lg:col-span-1"
-        >
-          <Card className="bg-card/40 backdrop-blur-md border-muted-foreground/10 rounded-2xl overflow-hidden shadow-xl shadow-primary/5 h-full">
-            <CardHeader>
-              <CardTitle className="text-lg font-black uppercase tracking-widest text-muted-foreground/80">
-                Analysis Breakdown
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6 pt-4">
-              {chartsData.breakdown.map((item, idx) => (
-                <div key={idx} className="space-y-2">
-                  <div className="flex justify-between text-sm font-bold">
-                    <span>{item.label}</span>
-                    <span className="text-primary">{item.value}%</span>
-                  </div>
-                  <div className="h-2 w-full bg-muted/40 rounded-full overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${item.value}%` }}
-                      transition={{ duration: 1.5, delay: 1 + idx * 0.2 }}
-                      className="h-full bg-primary rounded-full shadow-lg shadow-primary/20"
-                    />
-                  </div>
+        <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm flex flex-col">
+          <div className="p-6 pb-4">
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-400 font-heading">
+              Systemic Load Analytics
+            </h3>
+          </div>
+          <div className="p-6 pt-0 space-y-4">
+            {chartsData.breakdown.map((item, idx) => (
+              <div key={idx} className="space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="text-[10px] font-bold tracking-widest text-slate-500 uppercase">{item.label}</span>
+                  <span className="text-slate-900 text-xs font-black font-heading">{item.value}%</span>
                 </div>
-              ))}
-              <p className="text-xs text-muted-foreground mt-8 leading-relaxed italic">
-                * Calculations are based on the latest 10,000 iterations of the predictive engine.
-              </p>
-            </CardContent>
-          </Card>
-        </motion.div>
+                <div className="flex gap-1 h-1 w-full">
+                   {Array.from({ length: 20 }).map((_, i) => (
+                     <div 
+                        key={i} 
+                        className={cn(
+                          "flex-1 rounded-full px-1 overflow-hidden",
+                          i < (item.value / 5) ? "bg-primary" : "bg-slate-100"
+                        )} 
+                     />
+                   ))}
+                </div>
+              </div>
+            ))}
+            <div className="mt-6 pt-4 border-t border-slate-50">
+               <div className="flex items-center justify-between text-[8px] font-bold uppercase tracking-widest text-slate-300">
+                  <span>Optimizer v4.2 Active</span>
+                  <span>Recursive sync: 0.1ms</span>
+               </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
